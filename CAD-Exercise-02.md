@@ -1,3 +1,4 @@
+
 ### Docker installation
 ```bash
 # Add Docker's official GPG key:
@@ -122,7 +123,130 @@ Change Firewall rules here
 <img width="1080" alt="Pasted image 20251009145816" src="https://github.com/user-attachments/assets/7059309e-2462-428a-9794-2937c5224b21" />
 <img width="1080" alt="Pasted image 20251009145859" src="https://github.com/user-attachments/assets/44c5e41c-1578-4ac8-8da8-64025a27365f" />
 <img width="1080" alt="Pasted image 20251009145936" src="https://github.com/user-attachments/assets/b20a626b-aa4d-4975-9aa7-9eb296190288" />
+### SSL Setup
+
+Certbot installation
+
+```bash
+sudo apt update
+sudo apt install -y certbot python3-certbot-nginx
+```
+
+NGINX config
+```yaml
+#Config for nginx 
+server {
+    listen 443 ssl; # managed by Certbot
+    server_name travel-app-bm.duckdns.org;
+    ssl_certificate /etc/letsencrypt/live/travel-app-bm.duckdns.org/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/travel-app-bm.duckdns.org/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
 
 
+  location / {
+    proxy_pass http://localhost:5173;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
 
+  location /api/ {
+    rewrite ^/api/(.*)$ /$1 break;
+    proxy_pass http://localhost:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+
+
+}
+
+server {
+    if ($host = travel-app-bm.duckdns.org) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+  listen 80;
+  server_name travel-app-bm.duckdns.org;
+    return 404; # managed by Certbot
+}
+
+```
+
+
+```bash
+sudo ln -s /etc/nginx/sites-available/travel-app-bm.duckdns.org /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl restart nginx
+```
+
+
+### docker-compose setup
+
+```yaml
+# This docker-compose deploys our whole application stack
+services:
+  postgres:
+    image: postgres:16
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: mydatabase
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U myuser -d mydatabase" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  backend:
+    image: ghcr.io/leotschritter/cad-backend:latest
+    container_name: backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy # waits for pg to be ready (not just started)
+    environment:
+      QUARKUS_DATASOURCE_JDBC_URL: "jdbc:postgresql://postgres:5432/mydatabase"
+    restart: unless-stopped
+  frontend:
+    image: ghcr.io/leotschritter/cad-frontend:latest
+    container_name: frontend
+    ports:
+      - "5173:5173"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+```
+### Setup Frontend
+
+vite.config.ts -> add Server configuration to make container reachable from outsite
+
+```typescript
+server: {  
+  host: '0.0.0.0',  
+  port: 5173,  
+}
+```
+
+change Vite Base Url to open url 
+```.env
+VITE_API_BASE_URL=https://travel-app-bm.duckdns.org/api
+```
+
+### Activate SSL
+
+```bash
+sudo certbot --nginx -d travel-app-bm.duckdns.org
+```
 
