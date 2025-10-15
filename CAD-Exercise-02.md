@@ -251,7 +251,7 @@ VITE_API_BASE_URL=https://travel-app-bm.duckdns.org/api
 sudo certbot --nginx -d travel-app-bm.duckdns.org
 ```
 
-### Set public SSH Key in GCloud VM third party SSH clients
+### Set public SSH Key in GCloud VM for third party SSH clients
 
 (This was also a requirement for our deployment workflow because it accesses the machine via ssh)
 
@@ -262,6 +262,10 @@ sudo certbot --nginx -d travel-app-bm.duckdns.org
 <img width="1080" alt="image" src="https://github.com/user-attachments/assets/391bd231-f8b7-496f-bed2-23453be7e4c2" />
 <img width="1080" alt="image" src="https://github.com/user-attachments/assets/f5a6d02e-d710-4e01-a896-fe521e868063" />
 
+### Set up GitHub Repository Secrets
 
+Set them up here:
+
+<img width="1080" alt="image" src="https://github.com/user-attachments/assets/ac72bbd4-39b0-4042-8c88-7a76ef09afa8" />
 
 
