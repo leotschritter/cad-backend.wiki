@@ -268,4 +268,12 @@ Set them up here:
 
 <img width="1080" alt="image" src="https://github.com/user-attachments/assets/ac72bbd4-39b0-4042-8c88-7a76ef09afa8" />
 
+The secrets have the following usages:
 
+| Secret          | Description                                                                         |
+|-----------------|-------------------------------------------------------------------------------------|
+| `GHCR_TOKEN`    | contains the GitHub personal access token for authentication in the GitHub registry |
+| `GHCR_USERNAME` | contains the user who owns the personal access token                                |
+| `VM_HOST`       | the hostname of the virtual machine where the application is deployed               |
+| `VM_USER`       | the user to access the virtual machine where the application is deployed            |
+| `VM_SSH_KEY`    | the SSH private key to access the virtual machine where the application is deployed |
