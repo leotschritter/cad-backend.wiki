@@ -123,6 +123,7 @@ Change Firewall rules here
 <img width="1080" alt="Pasted image 20251009145816" src="https://github.com/user-attachments/assets/7059309e-2462-428a-9794-2937c5224b21" />
 <img width="1080" alt="Pasted image 20251009145859" src="https://github.com/user-attachments/assets/44c5e41c-1578-4ac8-8da8-64025a27365f" />
 <img width="1080" alt="Pasted image 20251009145936" src="https://github.com/user-attachments/assets/b20a626b-aa4d-4975-9aa7-9eb296190288" />
+
 ### SSL Setup
 
 Certbot installation
@@ -249,4 +250,18 @@ VITE_API_BASE_URL=https://travel-app-bm.duckdns.org/api
 ```bash
 sudo certbot --nginx -d travel-app-bm.duckdns.org
 ```
+
+### Set public SSH Key in GCloud VM third party SSH clients
+
+(This was also a requirement for our deployment workflow because it accesses the machine via ssh)
+
+1. generate a public/private key pair
+2. copy the public key into the vm instance properties:
+
+<img width="1080" alt="image" src="https://github.com/user-attachments/assets/308b025c-87ea-4062-b01d-83b6f82421d2" />
+<img width="1080" alt="image" src="https://github.com/user-attachments/assets/391bd231-f8b7-496f-bed2-23453be7e4c2" />
+<img width="1080" alt="image" src="https://github.com/user-attachments/assets/f5a6d02e-d710-4e01-a896-fe521e868063" />
+
+
+
 
